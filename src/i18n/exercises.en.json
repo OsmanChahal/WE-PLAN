@@ -1,0 +1,338 @@
+{
+  "crunch": {
+    "name": "Crunch",
+    "steps": [
+      "Lie on your back with your knees bent and feet flat.",
+      "Breathe out and lift your head and shoulders off the floor.",
+      "Lower slowly. Keep your chin off your chest."
+    ]
+  },
+  "reverse_crunch": {
+    "name": "Reverse crunch",
+    "steps": [
+      "Lie on your back with your knees bent above your hips.",
+      "Pull your knees to your chest and lift your hips a little.",
+      "Lower your hips slowly without swinging."
+    ]
+  },
+  "dead_bug": {
+    "name": "Dead bug",
+    "steps": [
+      "Lie on your back with your arms up and knees above your hips.",
+      "Lower one arm and the opposite leg towards the floor.",
+      "Come back and switch. Keep your lower back on the floor."
+    ]
+  },
+  "plank": {
+    "name": "Plank",
+    "steps": [
+      "Rest on your forearms with your elbows under your shoulders.",
+      "Make a straight line from your head to your heels.",
+      "Tighten your stomach and keep breathing. Don't let your hips drop."
+    ]
+  },
+  "bird_dog": {
+    "name": "Bird dog",
+    "steps": [
+      "Start on your hands and knees with a flat back.",
+      "Stretch one arm forward and the opposite leg back.",
+      "Hold for a moment, come back and switch sides."
+    ]
+  },
+  "side_plank": {
+    "name": "Side plank",
+    "steps": [
+      "Lie on your side and rest on your forearm.",
+      "Lift your hips until your body is straight.",
+      "Hold it and keep breathing, then switch sides."
+    ]
+  },
+  "leg_raise": {
+    "name": "Leg raise",
+    "steps": [
+      "Lie on your back with straight legs and your hands by your sides.",
+      "Lift both legs until they point up.",
+      "Lower them slowly, only as far as your back stays flat."
+    ]
+  },
+  "flutter_kicks": {
+    "name": "Flutter kicks",
+    "steps": [
+      "Lie on your back and lift both legs a little off the floor.",
+      "Kick up and down in small, quick movements.",
+      "Keep your lower back pressed to the floor."
+    ]
+  },
+  "bicycle_crunch": {
+    "name": "Bicycle crunch",
+    "steps": [
+      "Lie on your back with your hands beside your head.",
+      "Bring one elbow and the opposite knee together.",
+      "Switch sides smoothly, like riding a bicycle."
+    ]
+  },
+  "russian_twist": {
+    "name": "Russian twist",
+    "steps": [
+      "Sit with your knees bent and lean back a little.",
+      "Hold your hands together and turn to one side.",
+      "Turn to the other side. Move your chest, not only your arms."
+    ]
+  },
+  "hollow_hold": {
+    "name": "Hollow hold",
+    "steps": [
+      "Lie on your back and stretch your arms past your head.",
+      "Lift your shoulders and legs a little off the floor.",
+      "Hold. Keep your lower back pressed to the floor."
+    ]
+  },
+  "hanging_knee_raise": {
+    "name": "Hanging knee raise",
+    "steps": [
+      "Hang from the bar with straight arms.",
+      "Pull your knees up towards your chest.",
+      "Lower them slowly without swinging."
+    ]
+  },
+  "squat": {
+    "name": "Squat",
+    "steps": [
+      "Stand with your feet as wide as your shoulders.",
+      "Sit back and down as if there were a chair behind you.",
+      "Push through your heels to stand up. Keep your chest up."
+    ]
+  },
+  "glute_bridge": {
+    "name": "Glute bridge",
+    "steps": [
+      "Lie on your back with your knees bent and feet flat.",
+      "Push through your heels and lift your hips.",
+      "Squeeze at the top, then lower slowly."
+    ]
+  },
+  "calf_raise": {
+    "name": "Calf raise",
+    "steps": [
+      "Stand tall with your feet a little apart.",
+      "Rise onto your toes as high as you can.",
+      "Lower your heels slowly."
+    ]
+  },
+  "wall_sit": {
+    "name": "Wall sit",
+    "steps": [
+      "Lean your back against a wall.",
+      "Slide down until your knees make a right angle.",
+      "Hold it with your back flat on the wall."
+    ]
+  },
+  "lunge": {
+    "name": "Lunge",
+    "steps": [
+      "Stand tall and take a big step forward.",
+      "Lower your back knee towards the floor.",
+      "Push back to standing. Finish one side, then switch."
+    ]
+  },
+  "goblet_squat": {
+    "name": "Goblet squat",
+    "steps": [
+      "Hold one dumbbell upright against your chest.",
+      "Sit down between your knees with your chest up.",
+      "Push through your heels to stand up."
+    ]
+  },
+  "romanian_deadlift": {
+    "name": "Romanian deadlift",
+    "steps": [
+      "Stand with a dumbbell in each hand and soft knees.",
+      "Push your hips back and lower the weights along your legs.",
+      "Keep your back straight, then push your hips forward to stand."
+    ]
+  },
+  "leg_press": {
+    "name": "Leg press",
+    "steps": [
+      "Sit in the machine with your feet flat on the plate.",
+      "Bend your knees and let the plate come closer.",
+      "Push it away without locking your knees."
+    ]
+  },
+  "knee_push_up": {
+    "name": "Knee push-up",
+    "steps": [
+      "Put your hands under your shoulders and your knees on the floor.",
+      "Lower your chest towards the floor.",
+      "Push back up. Keep a straight line from head to knees."
+    ]
+  },
+  "push_up": {
+    "name": "Push-up",
+    "steps": [
+      "Put your hands under your shoulders and stretch your legs back.",
+      "Lower your chest until it is just above the floor.",
+      "Push back up. Keep your body straight."
+    ]
+  },
+  "band_pull_apart": {
+    "name": "Band pull-apart",
+    "steps": [
+      "Hold a band in front of your chest with straight arms.",
+      "Pull it apart until your arms are out to the sides.",
+      "Come back slowly. Keep your shoulders down."
+    ]
+  },
+  "biceps_curl": {
+    "name": "Biceps curl",
+    "steps": [
+      "Stand with a dumbbell in each hand, palms forward.",
+      "Bend your elbows and lift the weights to your shoulders.",
+      "Lower slowly. Keep your elbows by your sides."
+    ]
+  },
+  "dumbbell_row": {
+    "name": "Dumbbell row",
+    "steps": [
+      "Bend forward from your hips with a flat back.",
+      "Pull the weights up towards your waist.",
+      "Lower slowly. Keep your neck in line with your back."
+    ]
+  },
+  "shoulder_press": {
+    "name": "Shoulder press",
+    "steps": [
+      "Hold the dumbbells beside your shoulders.",
+      "Press them up until your arms are almost straight.",
+      "Lower slowly. Don't arch your back."
+    ]
+  },
+  "bench_press": {
+    "name": "Dumbbell bench press",
+    "steps": [
+      "Lie on the bench with your feet flat on the floor.",
+      "Press the dumbbells up above your chest.",
+      "Lower them slowly to the sides of your chest."
+    ]
+  },
+  "triceps_dip": {
+    "name": "Bench dip",
+    "steps": [
+      "Put your hands on the edge of the bench behind you.",
+      "Bend your elbows and lower your hips.",
+      "Push back up. Keep your back close to the bench."
+    ]
+  },
+  "lat_pulldown": {
+    "name": "Lat pulldown",
+    "steps": [
+      "Sit at the machine and hold the bar wide.",
+      "Pull it down to the top of your chest.",
+      "Let it rise slowly. Don't lean far back."
+    ]
+  },
+  "pull_up": {
+    "name": "Pull-up",
+    "steps": [
+      "Hang from the bar with your hands a bit wider than your shoulders.",
+      "Pull yourself up until your chin is over the bar.",
+      "Lower slowly until your arms are straight."
+    ]
+  },
+  "march": {
+    "name": "March in place",
+    "steps": [
+      "Stand tall.",
+      "Lift one knee, then the other, and swing your arms.",
+      "Keep a steady rhythm and breathe easily."
+    ]
+  },
+  "jumping_jack": {
+    "name": "Jumping jack",
+    "steps": [
+      "Stand with your feet together and arms down.",
+      "Jump your feet apart and swing your arms up.",
+      "Jump back. Land softly."
+    ]
+  },
+  "high_knees": {
+    "name": "High knees",
+    "steps": [
+      "Stand tall with your elbows bent.",
+      "Run in place and lift your knees to hip height.",
+      "Stay light on your toes."
+    ]
+  },
+  "mountain_climber": {
+    "name": "Mountain climber",
+    "steps": [
+      "Start at the top of a push-up.",
+      "Bring one knee towards your chest.",
+      "Switch legs quickly. Keep your hips low."
+    ]
+  },
+  "burpee": {
+    "name": "Burpee",
+    "steps": [
+      "Squat down and put your hands on the floor.",
+      "Jump your feet back, then forward again.",
+      "Jump up with your arms above your head."
+    ]
+  },
+  "treadmill_run": {
+    "name": "Treadmill run",
+    "steps": [
+      "Start with a slow walk.",
+      "Speed up until you can still talk, but not sing.",
+      "Slow down for the last minute."
+    ]
+  },
+  "arm_circles": {
+    "name": "Arm circles",
+    "steps": [
+      "Stand tall with your arms out to the sides.",
+      "Draw big circles with your hands.",
+      "After half the time, change direction."
+    ]
+  },
+  "cat_cow": {
+    "name": "Cat-cow",
+    "steps": [
+      "Start on your hands and knees.",
+      "Breathe out and round your back up.",
+      "Breathe in, let your belly sink and look ahead."
+    ]
+  },
+  "child_pose": {
+    "name": "Child's pose",
+    "steps": [
+      "Kneel and sit back on your heels.",
+      "Reach your arms forward and rest your chest down.",
+      "Relax and breathe slowly."
+    ]
+  },
+  "cobra": {
+    "name": "Cobra stretch",
+    "steps": [
+      "Lie on your stomach with your hands under your shoulders.",
+      "Push gently and lift your chest.",
+      "Keep your hips on the floor and your shoulders down."
+    ]
+  },
+  "hamstring_stretch": {
+    "name": "Seated forward stretch",
+    "steps": [
+      "Sit with your legs straight in front of you.",
+      "Reach slowly towards your feet.",
+      "Stop where you feel a gentle stretch, and breathe."
+    ]
+  },
+  "knee_hug": {
+    "name": "Knee hug",
+    "steps": [
+      "Lie on your back.",
+      "Pull both knees to your chest with your hands.",
+      "Relax your shoulders and breathe slowly."
+    ]
+  }
+}

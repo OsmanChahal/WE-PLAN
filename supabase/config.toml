@@ -1,0 +1,23 @@
+# Settings for the local copy used in development and end-to-end tests.
+# The hosted project is configured in its dashboard, see docs/SETUP.md.
+project_id = "we-plan"
+
+[api]
+schemas = ["public"]
+
+[db]
+major_version = 17
+
+[auth]
+site_url = "http://localhost:4173/WE-PLAN/"
+additional_redirect_urls = ["http://localhost:4173/WE-PLAN/", "http://localhost:5173/WE-PLAN/"]
+
+# Email sign-in exists only here, so tests can sign in without Google.
+# The hosted project allows Google only.
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+[functions.notify]
+# The function checks its own secret, because the database calls it, not a person.
+verify_jwt = false

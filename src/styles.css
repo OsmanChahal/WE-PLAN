@@ -1,0 +1,167 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/noto-sans-arabic';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Colours change with the theme here, so components never mention a fixed colour. */
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --backdrop: #f1f1f8;
+  --soft: #f5f5fb;
+  --raised: #ffffff;
+  --line: #e4e5f1;
+  --control: #82859f;
+  --ink: #171b45;
+  --muted: #62667f;
+  --brand: #4f5bf0;
+  --brand-ink: #4550dc;
+  --brand-soft: #ebecff;
+  --danger-ink: #bd2747;
+  --blue-soft: #ececfe;
+  --red-soft: #fdebee;
+  --yellow-soft: #fff5dc;
+  --green-soft: #e2f9ef;
+  --pink-soft: #fbeaf6;
+  --red-ink: #c22e4e;
+  --yellow-ink: #8a5a00;
+  --green-ink: #08744c;
+  --pink-ink: #a1307f;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #12142b;
+  --backdrop: #0b0c1d;
+  --soft: #1c1f3d;
+  --raised: #1a1d39;
+  --line: #2d3157;
+  --control: #7c81ad;
+  --ink: #f3f4ff;
+  --muted: #aab0d4;
+  --brand: #5662f2;
+  --brand-ink: #a3abff;
+  --brand-soft: #262b5c;
+  --danger-ink: #ff93a9;
+  --blue-soft: #232856;
+  --red-soft: #40203a;
+  --yellow-soft: #3a3127;
+  --green-soft: #173a3a;
+  --pink-soft: #3a2347;
+  --red-ink: #ff93a9;
+  --yellow-ink: #ffd27a;
+  --green-ink: #6fe3b4;
+  --pink-ink: #f7a4dd;
+}
+
+@theme inline {
+  --font-sans:
+    'Inter Variable', 'Noto Sans Arabic Variable', system-ui, -apple-system, sans-serif;
+  --color-page: var(--page);
+  --color-backdrop: var(--backdrop);
+  --color-soft: var(--soft);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-danger-ink: var(--danger-ink);
+  --color-blue-soft: var(--blue-soft);
+  --color-red-soft: var(--red-soft);
+  --color-yellow-soft: var(--yellow-soft);
+  --color-green-soft: var(--green-soft);
+  --color-pink-soft: var(--pink-soft);
+  --color-red-ink: var(--red-ink);
+  --color-yellow-ink: var(--yellow-ink);
+  --color-green-ink: var(--green-ink);
+  --color-pink-ink: var(--pink-ink);
+  /* Solid card colours. Their text, white or dark on yellow, meets WCAG AA. */
+  --color-card-blue: #4f5bf0;
+  --color-card-red: #d13a5a;
+  --color-card-yellow: #ffc93c;
+  --color-on-yellow: #3a2a00;
+  --color-card-green: #0b7a52;
+  --color-card-pink: #b03a8c;
+  --shadow-card: 0 14px 28px -14px rgb(41 45 110 / 0.35);
+  --shadow-float: 0 10px 34px -8px rgb(30 33 90 / 0.28);
+  --animate-rise: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade: fade 0.2s ease-out;
+
+  @keyframes rise {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--backdrop);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    overscroll-behavior-y: none;
+  }
+  :lang(ar) {
+    font-family: 'Noto Sans Arabic Variable', 'Inter Variable', system-ui, sans-serif;
+    letter-spacing: 0;
+  }
+  button,
+  [role='button'],
+  summary,
+  label:has(input) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--brand-ink);
+    outline-offset: 2px;
+  }
+  dialog {
+    color: inherit;
+  }
+  /* Smaller text here would make iPhones zoom in when typing. */
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+  ::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
