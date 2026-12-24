@@ -13,6 +13,8 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   use: {
     ...devices['Pixel 7'],
+    // The full browser. The default cut-down one cannot show notifications.
+    channel: 'chromium',
     baseURL: 'http://localhost:4173/WE-PLAN/',
     timezoneId: 'Asia/Riyadh',
     locale: 'en-GB',
