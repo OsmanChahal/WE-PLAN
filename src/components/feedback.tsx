@@ -13,7 +13,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { errorKey } from '../data/errors';
 import { Sheet } from './Sheet';
-import { Button } from './ui';
+import { Button, cx } from './ui';
 
 interface Feedback {
   /** A short message at the bottom of the screen. */
@@ -21,13 +21,22 @@ interface Feedback {
   /** Explains a failed action in plain words. */
   showError: (error: unknown) => void;
   /** Asks before something that cannot be undone. */
-  confirm: (question: Question) => Promise<boolean>;
+  confirm: (question: Question & { action: string }) => Promise<boolean>;
+  /** Asks which of two things to do. Null means neither. */
+  choose: <T extends string>(
+    question: Question & { options: [Option<T>, Option<T>] },
+  ) => Promise<T | null>;
 }
 
 interface Question {
   title: string;
   body: string;
-  action: string;
+}
+
+interface Option<T extends string> {
+  value: T;
+  label: string;
+  look?: 'primary' | 'soft' | 'danger';
 }
 
 const FeedbackContext = createContext<Feedback | null>(null);
@@ -41,9 +50,11 @@ export function useFeedback(): Feedback {
 export function FeedbackProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const [message, setMessage] = useState('');
-  const [question, setQuestion] = useState<Question | null>(null);
+  const [question, setQuestion] = useState<
+    (Question & { options: Option<string>[] }) | null
+  >(null);
   const timer = useRef<number>(undefined);
-  const answer = useRef<(yes: boolean) => void>(undefined);
+  const answer = useRef<(value: string | null) => void>(undefined);
 
   const toast = useCallback((next: string) => {
     setMessage(next);
@@ -57,12 +68,14 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     },
     [t, toast],
   );
-  const confirm = useCallback((next: Question) => {
-    setQuestion(next);
-    return new Promise<boolean>((resolve) => {
-      answer.current = resolve;
-    });
-  }, []);
+  const ask = useCallback(
+    (next: Question & { options: Option<string>[] }) =>
+      new Promise<string | null>((resolve) => {
+        answer.current = resolve;
+        setQuestion(next);
+      }),
+    [],
+  );
   // The top layer keeps messages above open panels, where the browser supports it.
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -71,14 +84,25 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     if (element.matches(':popover-open')) element.hidePopover();
     if (message) element.showPopover();
   }, [message, question]);
-  const reply = (yes: boolean) => {
+  const reply = (value: string | null) => {
     setQuestion(null);
-    answer.current?.(yes);
+    answer.current?.(value);
   };
 
-  const value = useMemo(
-    () => ({ toast, showError, confirm }),
-    [toast, showError, confirm],
+  const value = useMemo<Feedback>(
+    () => ({
+      toast,
+      showError,
+      confirm: async ({ action, ...next }) =>
+        (await ask({
+          ...next,
+          options: [{ value: 'yes', label: action, look: 'danger' }],
+        })) !== null,
+      choose: async <T extends string>(
+        next: Question & { options: [Option<T>, Option<T>] },
+      ) => (await ask(next)) as T | null,
+    }),
+    [toast, showError, ask],
   );
   return (
     <FeedbackContext value={value}>
@@ -96,15 +120,31 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
         )}
       </div>
       {question && (
-        <Sheet title={question.title} onClose={() => reply(false)}>
+        <Sheet title={question.title} onClose={() => reply(null)}>
           <p className="mb-6 text-muted">{question.body}</p>
-          <div className="grid grid-cols-2 gap-3">
-            <Button look="plain" onClick={() => reply(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button look="danger" onClick={() => reply(true)}>
-              {question.action}
-            </Button>
+          {/* Two choices need the full width, one sits next to "Cancel". */}
+          <div
+            className={cx('grid gap-3', question.options.length === 1 && 'grid-cols-2')}
+          >
+            {question.options.length === 1 && (
+              <Button look="plain" onClick={() => reply(null)}>
+                {t('common.cancel')}
+              </Button>
+            )}
+            {question.options.map((option) => (
+              <Button
+                key={option.value}
+                look={option.look}
+                onClick={() => reply(option.value)}
+              >
+                {option.label}
+              </Button>
+            ))}
+            {question.options.length > 1 && (
+              <Button look="plain" onClick={() => reply(null)}>
+                {t('common.cancel')}
+              </Button>
+            )}
           </div>
         </Sheet>
       )}

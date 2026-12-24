@@ -5,6 +5,8 @@ installs from the browser, without an app store.
 
 - **Shared days.** Everyone in a room sees each other's tasks live, and can react to them.
   Private tasks stay private.
+- **Repeating tasks.** Every day or on chosen weekdays. Change or delete one day, or all
+  days ahead.
 - **Summaries.** Each room sends everyone's progress daily, weekly or both, at a time you
   choose.
 - **Workouts.** A few questions become a four-week plan for home or the gym. A 3D man or

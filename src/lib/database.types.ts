@@ -255,6 +255,52 @@ export type Database = {
           },
         ];
       };
+      task_series: {
+        Row: {
+          id: string;
+          owner_id: string;
+          title: string;
+          description: string;
+          emoji: string | null;
+          color: 'blue' | 'red' | 'yellow' | 'green' | 'pink';
+          due_time: string | null;
+          remind_before: number | null;
+          is_private: boolean;
+          weekdays: number[];
+          starts_on: string;
+          ends_on: string | null;
+          created_until: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          owner_id?: string;
+          title: string;
+          description?: string;
+          emoji?: string | null;
+          color?: 'blue' | 'red' | 'yellow' | 'green' | 'pink';
+          due_time?: string | null;
+          remind_before?: number | null;
+          is_private?: boolean;
+          weekdays: number[];
+          starts_on: string;
+          ends_on?: string | null;
+          created_until: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database['public']['Tables']['task_series']['Insert']>;
+        Relationships: [
+          {
+            foreignKeyName: 'task_series_owner_id_fkey';
+            columns: ['owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       tasks: {
         Row: {
           id: string;
@@ -273,6 +319,8 @@ export type Database = {
           completed_at: string | null;
           created_at: string;
           updated_at: string;
+          series_id: string | null;
+          series_date: string | null;
         };
         Insert: {
           id?: string;
@@ -291,6 +339,8 @@ export type Database = {
           completed_at?: string | null;
           created_at?: string;
           updated_at?: string;
+          series_id?: string | null;
+          series_date?: string | null;
         };
         Update: Partial<Database['public']['Tables']['tasks']['Insert']>;
         Relationships: [
@@ -300,6 +350,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'tasks_series_fkey';
+            columns: ['series_id', 'owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'task_series';
+            referencedColumns: ['id', 'owner_id'];
           },
         ];
       };
@@ -493,6 +550,11 @@ export type Database = {
       complete_workout_session: { Args: { target_session: string }; Returns: undefined };
       delete_account: { Args: Record<never, never>; Returns: undefined };
       get_push_public_key: { Args: Record<never, never>; Returns: string | null };
+      save_task_series: { Args: { rule: object; from_task?: string }; Returns: string };
+      end_task_series: {
+        Args: { from_task: string; keep_this: boolean };
+        Returns: undefined;
+      };
       save_push_subscription: {
         Args: { endpoint: string; p256dh: string; auth_key: string };
         Returns: undefined;

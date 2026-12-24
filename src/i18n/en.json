@@ -142,7 +142,11 @@
     "private": "Private",
     "statusLabel": "Status",
     "anyStatus": "All",
-    "status": { "todo": "To-Do", "progress": "Progress", "done": "Done" },
+    "status": {
+      "todo": "To-Do",
+      "progress": "Progress",
+      "done": "Done"
+    },
     "title": "Task",
     "titleExample": "What do you want to do?",
     "titleNeeded": "Write a name for the task",
@@ -180,6 +184,30 @@
     "react": "Cheer your friend on",
     "reactions_one": "{{count}} reaction",
     "reactions_other": "{{count}} reactions"
+  },
+  "repeat": {
+    "label": "Repeat",
+    "never": "Never",
+    "daily": "Every day",
+    "days": "Chosen days",
+    "which": "Repeat on",
+    "chooseOne": "Choose at least one day.",
+    "first": "First time: {{date}}",
+    "until": "Until (optional)",
+    "untilHint": "Leave empty to repeat until you stop it.",
+    "repeats": "Repeats",
+    "whichTitle": "Which days do you want to change?",
+    "one": "Only this day",
+    "ahead": "This and all future days",
+    "changeTitle": "Change the repeat?",
+    "changeBody": "Changing all future days replaces what you changed on single days ahead, and their reactions. Finished and past days stay as they are.",
+    "stop": "Stop repeating",
+    "stopTitle": "Stop repeating?",
+    "stopBody": "This day stays. The unfinished days after it will be deleted.",
+    "deleteBody": "\"{{title}}\" repeats. Past days are not deleted.",
+    "savedDaily": "Repeats every day",
+    "savedDays": "Repeats on the chosen days",
+    "stopped": "It no longer repeats"
   },
   "rooms": {
     "title": "Friends",

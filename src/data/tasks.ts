@@ -12,14 +12,16 @@ import { useUserId } from './session';
 type Tables = Database['public']['Tables'];
 export type TaskRow = Tables['tasks']['Row'];
 export type Reaction = Pick<Tables['reactions']['Row'], 'user_id' | 'emoji'>;
-export type Task = TaskRow & { reactions: Reaction[] };
+/** Null for ordinary tasks, and for friends, who may not read the rule. */
+export type Repeat = Pick<Tables['task_series']['Row'], 'weekdays' | 'ends_on'>;
+export type Task = TaskRow & { reactions: Reaction[]; task_series: Repeat | null };
 export type TaskStatus = TaskRow['status'];
 export type TaskColor = TaskRow['color'];
 
 export const taskColors: TaskColor[] = ['blue', 'red', 'yellow', 'green', 'pink'];
 export const reactionEmojis: Reaction['emoji'][] = ['👍', '🔥', '💪', '👏', '❤️'];
 
-const columns = '*, reactions(user_id, emoji)';
+const columns = '*, reactions(user_id, emoji), task_series(weekdays, ends_on)';
 
 export type TaskInput = Pick<
   TaskRow,
@@ -32,7 +34,8 @@ export type TaskInput = Pick<
   | 'remind_before'
   | 'is_private'
 >;
-export type TaskChange = Partial<TaskInput & Pick<TaskRow, 'status' | 'progress'>>;
+export type TaskState = Partial<Pick<TaskRow, 'status' | 'progress'>>;
+export type TaskChange = Partial<TaskInput> & TaskState;
 
 export function useTasks(ownerId: string, from: IsoDate, to: IsoDate = from) {
   return useQuery({
@@ -53,18 +56,29 @@ export function useTasks(ownerId: string, from: IsoDate, to: IsoDate = from) {
   });
 }
 
+/** Repeating tasks are made 60 days ahead. Those still to come are not counted yet. */
+export function hasCome(task: TaskRow, today: IsoDate): boolean {
+  return task.series_id === null || task.due_date <= today;
+}
+
 export interface TaskSearch {
+  today: IsoDate;
   text: string;
   status: TaskStatus | null;
 }
 
-export function useTaskSearch({ text, status }: TaskSearch) {
+export function useTaskSearch({ today, text, status }: TaskSearch) {
   const userId = useUserId();
   const words = text.trim();
   return useQuery({
-    queryKey: ['tasks', 'search', userId, words, status],
+    queryKey: ['tasks', 'search', userId, today, words, status],
     queryFn: async () => {
-      let query = supabase.from('tasks').select(columns).eq('owner_id', userId);
+      let query = supabase
+        .from('tasks')
+        .select(columns)
+        .eq('owner_id', userId)
+        // The same rule as hasCome().
+        .or(`series_id.is.null,due_date.lte.${today}`);
       if (status) query = query.eq('status', status);
       // % and _ are wildcards in the database, so they are escaped.
       if (words) query = query.ilike('title', `%${words.replace(/[\\%_]/g, '\\$&')}%`);
@@ -97,6 +111,46 @@ export function useCreateTask() {
       await supabase
         .from('tasks')
         .insert({ ...input, title: input.title.trim() })
+        .throwOnError();
+    },
+    onSuccess: refresh,
+  });
+}
+
+/** Makes a task repeat, or changes it and every day after it. */
+export function useSaveSeries() {
+  const refresh = useRefreshTasks();
+  return useMutation({
+    mutationFn: async ({
+      taskId,
+      input,
+      repeat,
+      state = {},
+    }: {
+      taskId?: string;
+      input: TaskInput;
+      repeat: Repeat;
+      /** For the open day only. */
+      state?: TaskState;
+    }) => {
+      await supabase
+        .rpc('save_task_series', {
+          rule: { ...input, ...repeat, ...state },
+          from_task: taskId,
+        })
+        .throwOnError();
+    },
+    onSuccess: refresh,
+  });
+}
+
+/** Stops a repeat, keeping the open day as an ordinary task or deleting it too. */
+export function useEndSeries() {
+  const refresh = useRefreshTasks();
+  return useMutation({
+    mutationFn: async ({ taskId, keepThis }: { taskId: string; keepThis: boolean }) => {
+      await supabase
+        .rpc('end_task_series', { from_task: taskId, keep_this: keepThis })
         .throwOnError();
     },
     onSuccess: refresh,

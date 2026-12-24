@@ -6,6 +6,7 @@ import { Empty, Loaded } from '../../components/feedback';
 import { PageHeader, Screen } from '../../components/layout';
 import { ChoiceGroup, cx, inputStyle } from '../../components/ui';
 import { useTaskSearch, type TaskStatus } from '../../data/tasks';
+import { useToday } from '../../data/useToday';
 import { TaskRow } from './TaskCard';
 import { useTaskSheets } from './TaskSheets';
 
@@ -17,7 +18,11 @@ export function TaskListPage() {
   const { open } = useTaskSheets();
   const text = params.get('q') ?? '';
   const status = statuses.find((value) => value === params.get('status')) ?? null;
-  const query = useTaskSearch({ text: useDeferredValue(text), status });
+  const query = useTaskSearch({
+    today: useToday(),
+    text: useDeferredValue(text),
+    status,
+  });
 
   const change = (key: string, value: string) =>
     setParams(

@@ -1,4 +1,4 @@
-import { Lock } from 'lucide-react';
+import { Lock, Repeat } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Pattern } from '../../components/Pattern';
 import { cx, ProgressBar } from '../../components/ui';
@@ -37,6 +37,13 @@ export function TaskTile({ task, onOpen }: { task: Task; onOpen: () => void }) {
       )}
       <span className="relative mt-2">
         {task.due_time ? formatTime(task.due_time, language) : t('tasks.anyTime')}
+        {task.series_id && (
+          <Repeat
+            className="ms-2 inline size-4"
+            role="img"
+            aria-label={t('repeat.repeats')}
+          />
+        )}
       </span>
       <span className="relative mt-auto grid w-full gap-2 pt-4">
         <span className="flex justify-between font-semibold">
@@ -108,6 +115,13 @@ export function TaskRow({
           {t(`tasks.status.${task.status}`)}{' '}
           {task.status === 'progress' && <bdi dir="ltr">{task.progress}%</bdi>}
         </span>
+        {task.series_id && (
+          <Repeat
+            className={cx('size-4', !highlight && color.ink)}
+            role="img"
+            aria-label={t('repeat.repeats')}
+          />
+        )}
         {showDate && (
           <span className={highlight ? '' : 'text-muted'}>
             · {formatDate(task.due_date, language, { day: 'numeric', month: 'short' })}

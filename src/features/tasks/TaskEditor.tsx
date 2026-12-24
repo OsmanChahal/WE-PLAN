@@ -10,16 +10,25 @@ import {
   taskColors,
   useCreateTask,
   useDeleteTask,
+  useEndSeries,
+  useSaveSeries,
   useUpdateTask,
+  type Repeat,
   type Task,
   type TaskInput,
 } from '../../data/tasks';
 import { useSessionForTask } from '../../data/workouts';
+import { useToday } from '../../data/useToday';
 import type { IsoDate } from '../../lib/dates';
 import { colorStyles } from './colors';
+import { RepeatField } from './RepeatField';
 
 const emojis = ['📚', '💼', '🛒', '🏠', '🎨', '🙌', '🏀', '🕌', '💊', '✈️'];
 const reminders = [null, 0, 10, 30, 60, 1440] as const;
+
+const sameRepeat = (a: Repeat | null, b: Repeat | null) =>
+  a?.ends_on === b?.ends_on &&
+  [...(a?.weekdays ?? [])].sort().join() === [...(b?.weekdays ?? [])].sort().join();
 
 export function TaskEditor({
   task,
@@ -31,10 +40,13 @@ export function TaskEditor({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const { toast, showError, confirm } = useFeedback();
+  const { toast, showError, confirm, choose } = useFeedback();
+  const today = useToday();
   const create = useCreateTask();
   const update = useUpdateTask();
   const remove = useDeleteTask();
+  const saveSeries = useSaveSeries();
+  const endSeries = useEndSeries();
   const workout = useSessionForTask(task?.kind === 'workout' ? task.id : null);
 
   const [form, setForm] = useState<TaskInput>(() => ({
@@ -47,6 +59,8 @@ export function TaskEditor({
     remind_before: task?.remind_before ?? null,
     is_private: task?.is_private ?? false,
   }));
+  const savedRepeat = task?.task_series ?? null;
+  const [repeat, setRepeat] = useState(savedRepeat);
   const [state, setState] = useState({
     status: task?.status ?? 'todo',
     progress: task?.progress ?? 0,
@@ -59,7 +73,48 @@ export function TaskEditor({
     setState({ status, progress });
   };
 
-  const busy = create.isPending || update.isPending || remove.isPending;
+  const busy = [create, update, remove, saveSeries, endSeries].some(
+    (request) => request.isPending,
+  );
+
+  /** What to do with a repeating task: change one day, all days ahead, or stop. */
+  const askScope = async (input: TaskInput): Promise<'one' | 'ahead' | 'stop' | null> => {
+    if (!task || !savedRepeat) return repeat ? 'ahead' : 'one';
+    if (!repeat) {
+      const yes = await confirm({
+        title: t('repeat.stopTitle'),
+        body: t('repeat.stopBody'),
+        action: t('repeat.stop'),
+      });
+      return yes ? 'stop' : null;
+    }
+    if (!sameRepeat(repeat, savedRepeat)) {
+      const yes = await confirm({
+        title: t('repeat.changeTitle'),
+        body: t('repeat.changeBody'),
+        action: t('repeat.ahead'),
+      });
+      return yes ? 'ahead' : null;
+    }
+    const contentChanged =
+      input.title !== task.title ||
+      input.description !== task.description ||
+      input.emoji !== task.emoji ||
+      input.color !== task.color ||
+      input.due_time !== (task.due_time?.slice(0, 5) ?? null) ||
+      input.remind_before !== task.remind_before ||
+      input.is_private !== task.is_private;
+    // Progress and a new date always belong to one day.
+    if (!contentChanged) return 'one';
+    return choose({
+      title: t('repeat.whichTitle'),
+      body: t('repeat.changeBody'),
+      options: [
+        { value: 'one', label: t('repeat.one') },
+        { value: 'ahead', label: t('repeat.ahead'), look: 'soft' },
+      ],
+    });
+  };
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -68,17 +123,30 @@ export function TaskEditor({
       title: form.title.trim(),
       remind_before: form.due_time ? form.remind_before : null,
     };
+    // Sent only when changed, so the database keeps the two in agreement.
+    const progress =
+      !task || state.progress === task.progress
+        ? !task || state.status === task.status
+          ? {}
+          : { status: state.status }
+        : { progress: state.progress };
     try {
-      if (task) {
-        // Sent only when changed, so the database keeps the two in agreement.
-        const progress =
-          state.progress !== task.progress
-            ? { progress: state.progress }
-            : state.status !== task.status
-              ? { status: state.status }
-              : {};
+      const scope = await askScope(input);
+      if (!scope) return;
+      if (scope === 'ahead' && repeat) {
+        await saveSeries.mutateAsync({
+          taskId: task?.id,
+          input,
+          repeat,
+          state: progress,
+        });
+        toast(t(repeat.weekdays.length === 7 ? 'repeat.savedDaily' : 'repeat.savedDays'));
+      } else if (task) {
         await update.mutateAsync({ id: task.id, change: { ...input, ...progress } });
-        toast(t('tasks.saved'));
+        if (scope === 'stop') {
+          await endSeries.mutateAsync({ taskId: task.id, keepThis: true });
+        }
+        toast(t(scope === 'stop' ? 'repeat.stopped' : 'tasks.saved'));
       } else {
         await create.mutateAsync(input);
         toast(t('tasks.added'));
@@ -91,14 +159,27 @@ export function TaskEditor({
 
   const askDelete = async () => {
     if (!task) return;
-    const yes = await confirm({
+    const question = {
       title: t('tasks.deleteTitle'),
       body: t('tasks.deleteBody', { title: task.title }),
-      action: t('common.delete'),
-    });
-    if (!yes) return;
+    };
+    const scope = savedRepeat
+      ? await choose({
+          ...question,
+          body: t('repeat.deleteBody', { title: task.title }),
+          options: [
+            { value: 'one', label: t('repeat.one'), look: 'danger' },
+            { value: 'ahead', label: t('repeat.ahead'), look: 'danger' },
+          ],
+        })
+      : (await confirm({ ...question, action: t('common.delete') })) && 'one';
+    if (!scope) return;
     try {
-      await remove.mutateAsync(task.id);
+      if (scope === 'ahead') {
+        await endSeries.mutateAsync({ taskId: task.id, keepThis: false });
+      } else {
+        await remove.mutateAsync(task.id);
+      }
       toast(t('tasks.deleted'));
       onClose();
     } catch (error) {
@@ -187,6 +268,14 @@ export function TaskEditor({
             )}
           </Field>
         </div>
+        {task?.kind !== 'workout' && (
+          <RepeatField
+            repeat={repeat}
+            onChange={setRepeat}
+            date={form.due_date}
+            earliest={task || form.due_date > today ? form.due_date : today}
+          />
+        )}
         <Field
           label={t('tasks.reminder')}
           hint={form.due_time ? undefined : t('tasks.reminderNeedsTime')}
@@ -303,7 +392,12 @@ export function TaskEditor({
               <Trash2 className="size-5" aria-hidden="true" />
             </Button>
           )}
-          <Button type="submit" busy={busy} className="flex-1">
+          <Button
+            type="submit"
+            busy={busy}
+            disabled={repeat?.weekdays.length === 0}
+            className="flex-1"
+          >
             {t(task ? 'common.save' : 'tasks.add')}
           </Button>
         </div>

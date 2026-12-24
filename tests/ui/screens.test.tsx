@@ -3,10 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Loaded, useFeedback } from '../../src/components/feedback';
-import { applyChange, type Task } from '../../src/data/tasks';
+import { applyChange, hasCome, type Repeat, type Task } from '../../src/data/tasks';
 import { currentTask } from '../../src/features/day/DayPage';
 import { greetingKey } from '../../src/features/home/HomePage';
 import { RoomForm } from '../../src/features/rooms/RoomForm';
+import { RepeatField } from '../../src/features/tasks/RepeatField';
 import { TaskRow, TaskTile } from '../../src/features/tasks/TaskCard';
 import { useCountdown } from '../../src/features/workout/useCountdown';
 import { languages, show } from './render';
@@ -29,6 +30,9 @@ const task = (change: Partial<Task> = {}): Task => ({
   created_at: '',
   updated_at: '',
   reactions: [],
+  series_id: null,
+  series_date: null,
+  task_series: null,
   ...change,
 });
 
@@ -71,6 +75,55 @@ describe.each(languages)('in %s', (language) => {
     expect(screen.queryByRole('combobox')).toBeNull();
   });
 
+  it('chooses days to repeat, and explains when the first one is', async () => {
+    const user = userEvent.setup();
+    const changed = vi.fn();
+    function Page() {
+      const [repeat, setRepeat] = useState<Repeat | null>(null);
+      return (
+        <RepeatField
+          repeat={repeat}
+          onChange={(next) => {
+            changed(next);
+            setRepeat(next);
+          }}
+          // A Sunday.
+          date="2027-01-03"
+          earliest="2027-01-03"
+        />
+      );
+    }
+    show(<Page />, language);
+    const [never, daily, days] = screen.getAllByRole('radio') as [
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+    ];
+    await user.click(daily);
+    expect(changed).toHaveBeenLastCalledWith({
+      weekdays: [0, 1, 2, 3, 4, 5, 6],
+      ends_on: null,
+    });
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+
+    await user.click(days);
+    expect(changed).toHaveBeenLastCalledWith({ weekdays: [0], ends_on: null });
+    const boxes = screen.getAllByRole('checkbox');
+    // The week starts on Sunday in Arabic and on Monday in English.
+    const sunday = boxes[language === 'ar' ? 0 : 6] as HTMLInputElement;
+    expect(sunday.checked).toBe(true);
+    await user.click(sunday);
+    expect(screen.getByRole('alert')).toBeTruthy();
+    await user.click(boxes[language === 'ar' ? 3 : 2] as HTMLElement);
+    expect(changed).toHaveBeenLastCalledWith({ weekdays: [3], ends_on: null });
+    expect(
+      screen.getByText(language === 'ar' ? /6 يناير/ : /Wednesday,? 6 January/),
+    ).toBeTruthy();
+
+    await user.click(never);
+    expect(changed).toHaveBeenLastCalledWith(null);
+  });
+
   it('shows loading, an error with a way out, and the result', async () => {
     const refetch = vi.fn();
     const view = (data: string | undefined, error: unknown) => (
@@ -101,6 +154,40 @@ it('asks before deleting, and does nothing on cancel', async () => {
   await user.click(screen.getByRole('button', { name: 'Ask' }));
   await user.click(screen.getByRole('button', { name: 'Delete' }));
   await waitFor(() => expect(answers).toEqual([false, true]));
+});
+
+it('offers two choices, and returns the one picked or nothing', async () => {
+  const user = userEvent.setup();
+  const answers: (string | null)[] = [];
+  function Page() {
+    const { choose } = useFeedback();
+    const ask = async () =>
+      answers.push(
+        await choose({
+          title: 'Which?',
+          body: '',
+          options: [
+            { value: 'one', label: 'One' },
+            { value: 'all', label: 'All' },
+          ],
+        }),
+      );
+    return <button onClick={() => void ask()}>Ask</button>;
+  }
+  show(<Page />);
+  for (const name of ['One', 'All', 'Cancel']) {
+    await user.click(screen.getByRole('button', { name: 'Ask' }));
+    await user.click(screen.getByRole('button', { name }));
+  }
+  await waitFor(() => expect(answers).toEqual(['one', 'all', null]));
+});
+
+it('counts repeating tasks only when their day has come', () => {
+  const today = '2027-01-10';
+  const tomorrow = { due_date: '2027-01-11' };
+  expect(hasCome(task({ series_id: 'a', due_date: today }), today)).toBe(true);
+  expect(hasCome(task({ series_id: 'a', ...tomorrow }), today)).toBe(false);
+  expect(hasCome(task(tomorrow), today)).toBe(true);
 });
 
 it('counts down by the clock, once, with extra time', () => {

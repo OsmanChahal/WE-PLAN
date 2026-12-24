@@ -14,7 +14,7 @@ import { Avatar, Button, cx, ProgressBar } from '../../components/ui';
 import { useMe, type Profile } from '../../data/profile';
 import { useFriends, useRooms } from '../../data/rooms';
 import { useUserId } from '../../data/session';
-import { useTasks, type TaskStatus } from '../../data/tasks';
+import { hasCome, useTasks, type TaskStatus } from '../../data/tasks';
 import { useToday } from '../../data/useToday';
 import { monthOf, type IsoDate } from '../../lib/dates';
 import { PhoneSetupCard } from '../settings/PhoneSetup';
@@ -57,9 +57,10 @@ export function HomePage() {
   const { from, to } = monthOf(today);
   const month = useTasks(userId, from, to);
 
+  const counted = month.data?.filter((task) => hasCome(task, today));
   const name = me.data?.profile.display_name ?? '';
   const count = (status: TaskStatus) =>
-    month.data?.filter((task) => task.status === status).length;
+    counted?.filter((task) => task.status === status).length;
 
   const submitSearch = (event: FormEvent) => {
     event.preventDefault();
@@ -91,7 +92,7 @@ export function HomePage() {
       <h1 className="mt-1 mb-7 text-3xl leading-snug font-bold text-balance">
         <Trans
           i18nKey="home.month"
-          count={month.data?.length ?? 0}
+          count={counted?.length ?? 0}
           components={{ mark: <span className="text-brand-ink" /> }}
         />{' '}
         <span aria-hidden="true">👍</span>
